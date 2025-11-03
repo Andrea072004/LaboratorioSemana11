@@ -2,11 +2,27 @@ using UnityEngine;
 
 public class UIManager : MonoBehaviour
 {
+    // 🧭 SINGLETON (permite acceder a UIManager desde cualquier script)
+    public static UIManager Instance { get; private set; }
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        DontDestroyOnLoad(gameObject); // opcional: mantiene el UI entre escenas
+    }
+
     // Referencias a los paneles
     [Header("Paneles del Canvas")]
     public GameObject mainMenuPanel;
     public GameObject inGameHUDPanel;
     public GameObject pauseMenuPanel;
+    public GameObject victoryPanel;  // ⚡ Añadido
+    public GameObject lossPanel;     // ⚡ Añadido
 
     // Estado actual
     private enum UIState { MainMenu, InGame, Paused }
@@ -14,7 +30,6 @@ public class UIManager : MonoBehaviour
 
     private void Start()
     {
-        // Inicia en el menú principal
         ShowMainMenu();
     }
 
@@ -26,8 +41,10 @@ public class UIManager : MonoBehaviour
         mainMenuPanel.SetActive(true);
         inGameHUDPanel.SetActive(false);
         pauseMenuPanel.SetActive(false);
+        if (victoryPanel) victoryPanel.SetActive(false);
+        if (lossPanel) lossPanel.SetActive(false);
 
-        Time.timeScale = 1f; // Asegura que el juego no esté pausado
+        Time.timeScale = 1f;
     }
 
     public void StartGame()
@@ -37,6 +54,8 @@ public class UIManager : MonoBehaviour
         mainMenuPanel.SetActive(false);
         inGameHUDPanel.SetActive(true);
         pauseMenuPanel.SetActive(false);
+        if (victoryPanel) victoryPanel.SetActive(false);
+        if (lossPanel) lossPanel.SetActive(false);
 
         Time.timeScale = 1f;
     }
@@ -51,7 +70,7 @@ public class UIManager : MonoBehaviour
             inGameHUDPanel.SetActive(false);
             pauseMenuPanel.SetActive(true);
 
-            Time.timeScale = 0f; // Detiene el tiempo del juego
+            Time.timeScale = 0f;
         }
     }
 
@@ -63,7 +82,7 @@ public class UIManager : MonoBehaviour
         inGameHUDPanel.SetActive(true);
         pauseMenuPanel.SetActive(false);
 
-        Time.timeScale = 1f; // Reanuda el tiempo
+        Time.timeScale = 1f;
     }
 
     public void ExitGame()
@@ -73,14 +92,37 @@ public class UIManager : MonoBehaviour
     }
 
     private void Update()
-{
-    if (Input.GetKeyDown(KeyCode.Escape))
     {
-        if (currentState == UIState.InGame)
-            PauseGame();
-        else if (currentState == UIState.Paused)
-            ResumeGame();
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (currentState == UIState.InGame)
+                PauseGame();
+            else if (currentState == UIState.Paused)
+                ResumeGame();
+        }
     }
-}
 
+    // 🏆 Panel de Victoria
+    public void ShowVictoryPanel()
+    {
+        Debug.Log("🏆 Mostrando panel de victoria");
+        if (victoryPanel)
+        {
+            victoryPanel.SetActive(true);
+            inGameHUDPanel.SetActive(false);
+            pauseMenuPanel.SetActive(false);
+        }
+    }
+
+    // 💀 Panel de Derrota
+    public void ShowLossPanel()
+    {
+        Debug.Log("💀 Mostrando panel de derrota");
+        if (lossPanel)
+        {
+            lossPanel.SetActive(true);
+            inGameHUDPanel.SetActive(false);
+            pauseMenuPanel.SetActive(false);
+        }
+    }
 }
